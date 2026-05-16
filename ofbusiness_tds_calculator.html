@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ofbusiness — TDS Calculator FY 2026-27</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:#f0f4f8;color:#1a202c;font-size:14px}
+.app{max-width:920px;margin:0 auto;padding-bottom:50px}
+.hdr{background:linear-gradient(135deg,#0f2460 0%,#1a3fb0 55%,#1e56d0 100%);padding:16px 22px;display:flex;justify-content:space-between;align-items:center}
+.hdr-brand{display:flex;align-items:center;gap:12px}
+.hdr-logo{width:36px;height:36px;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#0f2460;font-size:14px;flex-shrink:0}
+.hdr-title{color:#fff;font-size:18px;font-weight:700;letter-spacing:-.3px}
+.hdr-sub{color:#a8c0ff;font-size:11px;margin-top:2px}
+.stepper{background:#fff;border-bottom:1px solid #e2e8f0;padding:10px 18px;display:flex;align-items:center;justify-content:center;gap:4px;overflow-x:auto;position:sticky;top:0;z-index:50;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.stp{display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;font-size:12px;font-weight:500;color:#718096;border:none;background:transparent;transition:all .15s}
+.stp.active{background:#0f2460;color:#fff}
+.stp.done{background:#e8f5e9;color:#2e7d32}
+.stp-dot{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.stp.active .stp-dot{background:rgba(255,255,255,.25);color:#fff}
+.stp.done .stp-dot{background:#2e7d32;color:#fff}
+.stp:not(.active):not(.done) .stp-dot{background:#edf2f7;color:#718096}
+.step-conn{width:18px;height:1px;background:#e2e8f0;flex-shrink:0}
+.step-conn.done{background:#2e7d32}
+.content{padding:16px 14px}
+.card{background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:20px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.card-title{font-size:15px;font-weight:600;margin-bottom:3px;color:#1a202c}
+.card-sub{font-size:12px;color:#718096;margin-bottom:16px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.fg label{font-size:11px;font-weight:600;color:#4a5568}
+.fg input,.fg select{padding:9px 11px;border:1px solid #cbd5e0;border-radius:8px;font-size:13px;background:#fff;color:#1a202c;outline:none;width:100%;transition:border .15s}
+.fg input:focus,.fg select:focus{border-color:#1a3fb0;box-shadow:0 0 0 3px rgba(26,63,176,.1)}
+.sal-card{border-radius:10px;padding:14px;color:#fff}
+.sal-card .lb{font-size:10px;opacity:.85;font-weight:500;margin-bottom:4px}
+.sal-card .vl{font-size:18px;font-weight:600}
+.sal-card .sub{font-size:10px;opacity:.7;margin-top:3px}
+.slab-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 14px;background:#ebf4ff;color:#1a3fb0;border-radius:20px;font-size:12px;font-weight:600;border:1px solid #bee3f8}
+.wbar-wrap{background:#f7fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px}
+.wbar-hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px;font-size:12px;font-weight:600}
+.wbar-track{height:8px;background:#e2e8f0;border-radius:4px;overflow:hidden;margin-bottom:5px}
+.wbar-fill{height:100%;border-radius:4px;transition:width .4s,background .3s}
+.wbar-leg{display:flex;justify-content:space-between;font-size:10px;color:#718096}
+.warn-box{display:none;align-items:center;gap:7px;background:#fffbeb;border:1px solid #f6ad55;border-radius:8px;padding:9px 13px;font-size:11px;color:#7b341e;margin-top:7px}
+.warn-box.show{display:flex}
+.fl-hdr{display:grid;grid-template-columns:1.6fr 1fr 1fr;background:#0f2460;color:#fff;font-size:11px;font-weight:600;border-radius:10px 10px 0 0}
+.fl-hdr div{padding:11px 13px}
+.fl-row{display:grid;grid-template-columns:1.6fr 1fr 1fr;border-bottom:1px solid #f0f4f8;transition:background .1s}
+.fl-row:last-child{border-bottom:none}
+.fl-row:hover{background:#f7fafc}
+.fl-row.perq-row{background:#fffbeb}
+.fl-cell{padding:10px 13px;display:flex;flex-direction:column;justify-content:center}
+.fl-cell.bl{border-left:1px solid #f0f4f8}
+.fl-name{font-size:12px;font-weight:500;color:#2d3748}
+.perq-tag{display:inline-block;padding:2px 8px;background:#fef3c7;color:#b45309;border-radius:10px;font-size:10px;font-weight:600;margin-top:3px;border:1px solid #fde68a}
+.fl-total-row{display:grid;grid-template-columns:1.6fr 1fr 1fr;background:#f7fafc;border-top:2px solid #e2e8f0;font-weight:600;font-size:12px;border-radius:0 0 10px 10px}
+.fl-total-row div{padding:11px 13px}
+.fdrop{width:100%;font-size:11px;padding:6px 9px;border:1px solid #cbd5e0;border-radius:7px;background:#fff;color:#1a202c;outline:none;cursor:pointer}
+.fdrop:focus{border-color:#1a3fb0}
+.na-lbl{font-size:11px;color:#a0aec0;font-style:italic}
+.perq-info{font-size:10px;color:#b45309;margin-top:3px}
+.link-info{font-size:10px;color:#1a3fb0;margin-top:3px}
+.perq-banner{background:linear-gradient(135deg,#fffbeb,#fef9e7);border:1px solid #f6ad55;border-radius:12px;padding:15px 18px;margin-bottom:14px;display:none}
+.perq-banner.show{display:block}
+.perq-bkdn{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:10px 0}
+.pi{background:#fff;border:1px solid #f6ad55;border-radius:9px;padding:12px;text-align:center}
+.pi .pl{font-size:10px;color:#888;margin-bottom:3px}
+.pi .pv{font-size:15px;font-weight:700;color:#b45309}
+.pi .ps{font-size:10px;color:#888;margin-top:2px}
+.pi.ptot{background:#b45309;border-color:#b45309}
+.pi.ptot .pl,.pi.ptot .ps{color:rgba(255,255,255,.75)}
+.pi.ptot .pv{color:#fff;font-size:19px}
+.tax-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.tax-card{border-radius:12px;padding:18px;border:1px solid #e2e8f0}
+.tax-card.old{background:#fffaf0;border-color:#fbd38d}
+.tax-card.new{background:#f0fff4;border-color:#9ae6b4}
+.tax-card.old.rec{border:2px solid #c05621}
+.tax-card.new.rec{border:2px solid #276749}
+.tx-title{font-size:14px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;justify-content:space-between}
+.tx-title.old{color:#9b2c2c}
+.tx-title.new{color:#1c4532}
+.rec-badge{font-size:10px;padding:2px 9px;border-radius:10px;font-weight:700;color:#fff}
+.rec-badge.old{background:#c05621}
+.rec-badge.new{background:#276749}
+.tax-big{font-size:29px;font-weight:700;margin-bottom:2px}
+.tax-big.old{color:#c53030}
+.tax-big.new{color:#276749}
+.tax-eff{font-size:11px;color:#718096;margin-bottom:11px}
+.tx-row{display:flex;justify-content:space-between;font-size:11px;padding:4px 0;border-bottom:1px solid rgba(0,0,0,.05)}
+.tx-row:last-child{border:none;font-weight:600;font-size:12px}
+.tx-row .ll{color:#718096}
+.rec-banner{border-radius:12px;padding:18px 22px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.rec-banner.old-win{background:linear-gradient(135deg,#c05621,#9c4221);color:#fff}
+.rec-banner.new-win{background:linear-gradient(135deg,#276749,#1c4532);color:#fff}
+/* BREAKUP TABLE */
+.brk-wrap{background:#fff;border-radius:12px;border:1px solid #e2e8f0;overflow:hidden;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.brk-hdr{background:#0f2460;color:#fff;padding:14px 18px}
+.brk-hdr h3{font-size:15px;font-weight:600}
+.brk-hdr p{font-size:11px;color:#a8c0ff;margin-top:3px}
+table.brk{width:100%;border-collapse:collapse;font-size:12px}
+table.brk th{padding:9px 13px;text-align:left;font-weight:600;font-size:11px;color:#718096;border-bottom:1px solid #e2e8f0;background:#f7fafc}
+table.brk td{padding:9px 13px;border-bottom:1px solid #f0f4f8}
+table.brk .rt{text-align:right}
+.brk-sec td{background:#ebf4ff;font-size:10px;font-weight:700;color:#1a3fb0;text-transform:uppercase;letter-spacing:.07em;padding:7px 13px}
+.brk-exempt td{background:#f0fff4}
+.brk-exempt td:first-child{padding-left:28px;color:#276749;font-style:normal}
+.brk-sub td{background:#f7fafc;font-size:11px}
+.brk-sub td:first-child{padding-left:28px;color:#718096}
+.brk-gross td{background:#dbeafe;font-weight:700;font-size:13px;color:#1e40af}
+.brk-net td{background:#e8eaf6;font-weight:700;font-size:13px;color:#283593}
+.brk-total td{background:#0f2460;color:#fff;font-weight:700;font-size:13px}
+.brk-tds td{background:#d1fae5;color:#065f46;font-weight:700;font-size:13px}
+.brk-tax td{background:#f7fafc}
+.badge-t{display:inline-block;padding:1px 7px;background:#fff5f5;color:#c53030;border-radius:8px;font-size:9px;font-weight:700;margin-left:5px;vertical-align:middle;border:1px solid #fed7d7}
+.badge-e{display:inline-block;padding:1px 7px;background:#f0fff4;color:#276749;border-radius:8px;font-size:9px;font-weight:700;margin-left:5px;vertical-align:middle;border:1px solid #c6f6d5}
+.nv{color:#276749}
+.pv{color:#c53030}
+.na{color:#a0aec0;font-style:italic}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.metric{background:#f7fafc;border-radius:10px;padding:13px;border:1px solid #e2e8f0}
+.metric .lb{font-size:10px;color:#718096;margin-bottom:3px;font-weight:600}
+.metric .vl{font-size:15px;font-weight:700;color:#1a202c}
+.metric .sub2{font-size:10px;color:#718096;margin-top:2px}
+.export-row{display:flex;gap:10px;justify-content:center;padding:10px 0;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .15s;text-decoration:none}
+.btn-primary{background:#0f2460;color:#fff}
+.btn-primary:hover{background:#1a3fb0}
+.btn-success{background:#276749;color:#fff}
+.btn-success:hover{background:#1c4532}
+.btn-danger{background:#9b2c2c;color:#fff}
+.btn-danger:hover{background:#c53030}
+.btn-print{background:#4a5568;color:#fff}
+.btn-print:hover{background:#2d3748}
+.btn-reset{background:transparent;color:#e53e3e;border:1px solid #e53e3e;padding:8px 16px;border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+.btn-reset:hover{background:#e53e3e;color:#fff}
+.btn-ghost{background:#fff;color:#4a5568;border:1px solid #e2e8f0;padding:10px 20px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer}
+.btn-ghost:hover{background:#f7fafc}
+.nav-row{display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid #e2e8f0;margin-top:12px}
+.info-box{background:#ebf8ff;border-left:3px solid #3182ce;border-radius:0 8px 8px 0;padding:9px 13px;font-size:11px;color:#2c5282;margin:9px 0;line-height:1.6}
+.success-box{background:#f0fff4;border-left:3px solid #38a169;border-radius:0 8px 8px 0;padding:9px 13px;font-size:11px;color:#276749;margin:9px 0;line-height:1.6}
+.chd-card{background:#f7fafc;border:1px solid #e2e8f0;border-radius:9px;padding:13px}
+.chk-row{display:flex;align-items:center;gap:7px;margin-bottom:7px;font-size:12px;cursor:pointer}
+.c80-row{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+.c80-row label{font-size:11px;color:#4a5568;width:132px;flex-shrink:0;font-weight:500}
+.c80-row input{flex:1;padding:7px 9px;border:1px solid #cbd5e0;border-radius:7px;font-size:12px;background:#fff;color:#1a202c;outline:none}
+.sec-lbl{font-size:10px;font-weight:700;color:#718096;text-transform:uppercase;letter-spacing:.07em;margin-bottom:9px;margin-top:16px;padding:5px 0;border-bottom:1px solid #e2e8f0}
+.nps-block{border-radius:9px;padding:13px 15px;margin-top:11px;border:1px solid}
+.nps-block.onps{background:#f0fff4;border-color:#9ae6b4}
+.nps-block.nnps{background:#ebf4ff;border-color:#90cdf4}
+.nps-title{font-size:11px;font-weight:700;margin-bottom:7px;display:flex;align-items:center;justify-content:space-between}
+.nps-title.onps{color:#1c4532}
+.nps-title.nnps{color:#1a365d}
+.nps-tag{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600}
+.nps-tag.onps{background:#c6f6d5;color:#1c4532}
+.nps-tag.nnps{background:#bee3f8;color:#1a365d}
+.nps-sel{width:100%;padding:8px 11px;border:1px solid #cbd5e0;border-radius:8px;font-size:12px;background:#fff;color:#1a202c;outline:none;cursor:pointer;margin-top:5px}
+.nps-note{font-size:10px;color:#718096;margin-top:7px;line-height:1.6}
+
+/* ── PRINT STYLES ── */
+@media print{
+  body{background:#fff!important;font-size:11px}
+  .stepper,.nav-row,.export-row,.btn-reset,.hdr-right,.perq-banner{display:none!important}
+  .hdr{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .app{max-width:100%;padding:0}
+  .card,.brk-wrap,.tax-grid,.metrics{break-inside:avoid}
+  .content{padding:8px}
+  #step1,#step2,#step3{display:none!important}
+  #step4{display:block!important}
+  .tax-big{font-size:20px}
+  table.brk td,table.brk th{padding:5px 8px;font-size:10px}
+}
+
+@media(max-width:620px){
+  .g2,.g4,.tax-grid,.metrics,.perq-bkdn{grid-template-columns:1fr}
+  .fl-hdr,.fl-row,.fl-total-row{grid-template-columns:1.4fr 1fr 1fr;font-size:10px}
+  .content{padding:10px 8px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-brand">
+    <div class="hdr-logo">OB</div>
+    <div>
+      <div class="hdr-title">Ofbusiness — TDS Calculator</div>
+      <div class="hdr-sub">Financial Year 2026-27 | Employee Self-Service Portal</div>
+    </div>
+  </div>
+  <div id="hdr-right" style="display:flex;align-items:center;gap:10px">
+    <span id="welcomeSpan" style="font-size:12px;color:#a8c0ff;display:none"></span>
+    <button class="btn-reset" onclick="resetAll()">↺ Reset</button>
+  </div>
+</div>
+
+<!-- STEPPER -->
+<div class="stepper">
+  <button class="stp active" id="s1btn" onclick="goStep(1)"><span class="stp-dot">1</span><span class="stp-lbl">Employee & Salary</span></button>
+  <div class="step-conn" id="sc1"></div>
+  <button class="stp" id="s2btn" onclick="goStep(2)"><span class="stp-dot">2</span><span class="stp-lbl">Flexi Declaration</span></button>
+  <div class="step-conn" id="sc2"></div>
+  <button class="stp" id="s3btn" onclick="goStep(3)"><span class="stp-dot">3</span><span class="stp-lbl">Investments</span></button>
+  <div class="step-conn" id="sc3"></div>
+  <button class="stp" id="s4btn" onclick="goStep(4)"><span class="stp-dot">4</span><span class="stp-lbl">TDS Report</span></button>
+</div>
+
+<div class="content">
+
+<!-- ═ STEP 1 ═ -->
+<div id="step1">
+  <div class="card">
+    <div class="card-title">Employee Information</div>
+    <div class="card-sub">Enter your details from your offer or appraisal letter</div>
+    <div class="g2">
+      <div class="fg"><label>Employee Name</label><input id="empName" type="text" placeholder="Full Name" oninput="updateWelcome()"></div>
+      <div class="fg"><label>Employee Code</label><input id="empCode" type="text" placeholder="e.g. OFB-1042"></div>
+      <div class="fg"><label>Annual CTC (₹)</label><input id="ctc" type="number" placeholder="e.g. 1500000" oninput="calcSalary()"></div>
+      <div class="fg"><label>Annual Variable Pay (₹)</label><input id="variable" type="number" placeholder="0 if none" oninput="calcSalary()"></div>
+    </div>
+  </div>
+  <div class="card" id="salBreakCard" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div><div class="card-title">Salary Breakup</div><div style="font-size:12px;color:#718096">Auto-calculated from CTC</div></div>
+      <div class="slab-badge" id="slabBadge">Slab: —</div>
+    </div>
+    <div class="g4" id="salCards"></div>
+    <div style="margin-top:10px" id="walletCard"></div>
+    <div class="info-box" id="formulaNote"></div>
+  </div>
+  <div style="text-align:right;display:none" id="step1Nav">
+    <button class="btn btn-primary" onclick="goStep(2)">Next: Flexi Declaration →</button>
+  </div>
+</div>
+
+<!-- ═ STEP 2 ═ -->
+<div id="step2" style="display:none">
+  <div class="perq-banner" id="perqBanner">
+    <div style="font-size:13px;font-weight:700;color:#b45309;margin-bottom:10px">🚗 Car Lease + Driver — Perquisite Tax Applied Automatically</div>
+    <div class="perq-bkdn">
+      <div class="pi"><div class="pl">Car Lease Perquisite</div><div class="pv">₹7,000</div><div class="ps">per month</div></div>
+      <div class="pi"><div class="pl">Driver Perquisite</div><div class="pv">₹3,000</div><div class="ps">per month</div></div>
+      <div class="pi ptot"><div class="pl">Total Perquisite</div><div class="pv">₹10,000</div><div class="ps">₹1,20,000 / year added to taxable</div></div>
+    </div>
+    <div style="font-size:11px;color:#9b2c2c;line-height:1.6">⚠️ Car lease amount itself is fully tax-exempt. Car + Driver always selected together.</div>
+  </div>
+  <div class="card">
+    <div class="card-title">👨‍👩‍👧 Children Details <small style="color:#b45309;font-size:11px;font-weight:400">(Old Regime Only)</small></div>
+    <div class="card-sub">Affects Children's Education and Hostel Allowance limits</div>
+    <div class="fg" style="width:240px"><label>Number of Children</label>
+      <select id="childCount" onchange="renderChildren()">
+        <option value="0">0 — No children</option><option value="1">1 child</option><option value="2">2 children (maximum)</option>
+      </select>
+    </div>
+    <div id="childrenSection"></div>
+    <div id="eduNote" style="display:none" class="info-box"></div>
+  </div>
+  <div class="g2">
+    <div class="wbar-wrap">
+      <div class="wbar-hd"><span>🟠 Old Regime Wallet</span><span id="oWalLeft" style="font-weight:700;color:#b45309">— left</span></div>
+      <div class="wbar-track"><div class="wbar-fill" id="oWalFill" style="width:0%;background:#c05621"></div></div>
+      <div class="wbar-leg"><span id="oWalUsed">Used: ₹0</span><span id="oWalTotal">Budget: ₹0</span></div>
+      <div class="warn-box" id="oWarn">⚠️ You have exhausted the flexi limit. Please remove any allowance.</div>
+    </div>
+    <div class="wbar-wrap">
+      <div class="wbar-hd"><span>🟢 New Regime Wallet</span><span id="nWalLeft" style="font-weight:700;color:#276749">— left</span></div>
+      <div class="wbar-track"><div class="wbar-fill" id="nWalFill" style="width:0%;background:#38a169"></div></div>
+      <div class="wbar-leg"><span id="nWalUsed">Used: ₹0</span><span id="nWalTotal">Budget: ₹0</span></div>
+      <div class="warn-box" id="nWarn">⚠️ You have exhausted the flexi limit. Please remove any allowance.</div>
+    </div>
+  </div>
+  <div style="background:#fff;border-radius:12px;border:1px solid #e2e8f0;overflow:hidden;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.04)">
+    <div class="fl-hdr">
+      <div>Component</div>
+      <div style="border-left:1px solid rgba(255,255,255,.2)">🟠 Old Regime</div>
+      <div style="border-left:1px solid rgba(255,255,255,.2)">🟢 New Regime</div>
+    </div>
+    <div id="flexiRows"></div>
+    <div class="fl-total-row">
+      <div>Total Selected</div>
+      <div id="oFlexiTotal" style="border-left:1px solid #e2e8f0;color:#c05621;font-weight:700">₹0</div>
+      <div id="nFlexiTotal" style="border-left:1px solid #e2e8f0;color:#276749;font-weight:700">₹0</div>
+    </div>
+  </div>
+  <div class="nav-row">
+    <button class="btn-ghost" onclick="goStep(1)">← Back</button>
+    <button class="btn btn-primary" onclick="goStep(3)">Next: Investments →</button>
+  </div>
+</div>
+
+<!-- ═ STEP 3 ═ -->
+<div id="step3" style="display:none">
+  <div class="g2">
+    <div class="card" style="border-left:3px solid #c05621">
+      <div class="card-title" style="color:#9b2c2c">🟠 Old Regime Declaration</div>
+      <div class="card-sub">Std Deduction ₹50,000 | 80C max ₹1,50,000</div>
+      <div class="sec-lbl">HRA Exemption (Old Regime only — 3-method rule)</div>
+      <div class="fg"><label>Monthly Rent Paid (₹)</label><input id="rentM" type="number" placeholder="0" oninput="calcHRALive()"></div>
+      <div class="fg"><label>City Type</label>
+        <select id="cityType" onchange="calcHRALive()">
+          <option value="nonmetro">Non-Metro City (40% of Basic) — Default</option>
+          <option value="metro">Metro City (50% of Basic) — Mumbai, Delhi, Kolkata, Chennai, Hyderabad, Pune, Bengaluru, Ahmedabad</option>
+        </select>
+      </div>
+      <div class="fg"><label>Landlord PAN (mandatory if rent > ₹1L/yr)</label><input id="landlordPAN" type="text" placeholder="ABCDE1234F" style="text-transform:uppercase"></div>
+      <div id="hraLiveBox" style="display:none" class="success-box"></div>
+      <div class="sec-lbl">Section 80C (Max ₹1,50,000)</div>
+      <div style="display:flex;justify-content:space-between;padding:7px 10px;background:#f7fafc;border-radius:8px;font-size:11px;margin-bottom:9px;border:1px solid #e2e8f0">
+        <span style="color:#4a5568">Employee PF (auto-included)</span><span style="font-weight:700" id="epfAmt">₹0</span>
+      </div>
+      <div class="c80-row"><label>LIC Premium</label><input type="number" id="lic" placeholder="0" oninput="calc80cLive()"></div>
+      <div class="c80-row"><label>PPF</label><input type="number" id="ppf" placeholder="0" oninput="calc80cLive()"></div>
+      <div class="c80-row"><label>ELSS / Mutual Funds</label><input type="number" id="elss" placeholder="0" oninput="calc80cLive()"></div>
+      <div class="c80-row"><label>Tuition Fees</label><input type="number" id="tuit" placeholder="0" oninput="calc80cLive()"></div>
+      <div class="c80-row"><label>Home Loan Principal</label><input type="number" id="hlP" placeholder="0" oninput="calc80cLive()"></div>
+      <div id="c80live" style="display:flex;justify-content:space-between;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:700;background:#f0fff4;color:#276749;border:1px solid #c6f6d5">
+        <span>Total 80C</span><span id="c80tot">₹0 / ₹1,50,000</span>
+      </div>
+      <div class="sec-lbl">80D, Home Loan & NPS</div>
+      <!-- 80D SELF+FAMILY: MAX ₹25,000 -->
+      <div class="fg"><label>80D Self + Family — health insurance (max ₹25,000)</label><input type="number" id="medSelf" placeholder="0" max="25000"></div>
+      <div class="fg"><label>80D Parents — health insurance (max ₹50,000)</label><input type="number" id="medParents" placeholder="0" max="50000"></div>
+      <div class="fg"><label>Home Loan Interest Sec 24(b) (max ₹2,00,000)</label><input type="number" id="hlInt" placeholder="0" max="200000"></div>
+      <div class="fg"><label>NPS Self — 80CCD(1B) (max ₹50,000)</label>
+        <select id="npsSelf"><option value="0">₹0 — Not investing</option><option value="50000">₹50,000 — Maximum benefit</option></select>
+      </div>
+      <div class="nps-block onps">
+        <div class="nps-title onps"><span>Employer NPS — 80CCD(2)</span><span class="nps-tag onps">Fully Exempt</span></div>
+        <select class="nps-sel" id="emplrNpsOld"><option value="0">₹0 — Employer NPS not applicable</option></select>
+        <div class="nps-note">Old Regime: 10% of Basic. Select only if employer actually contributes to NPS.</div>
+      </div>
+    </div>
+    <div class="card" style="border-left:3px solid #38a169">
+      <div class="card-title" style="color:#1c4532">🟢 New Regime Declaration</div>
+      <div class="card-sub">Std Deduction ₹75,000 | No HRA / 80C / 80D</div>
+      <div style="background:#f0fff4;border-radius:9px;padding:13px;margin-bottom:13px;border:1px solid #c6f6d5">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:#276749;font-weight:500">Standard Deduction (auto)</span><span style="font-weight:700">₹75,000</span></div>
+        <div style="font-size:10px;color:#38a169">HRA · LTA · 80C · 80D · Home Loan — Not applicable in New Regime</div>
+      </div>
+      <div class="nps-block nnps" style="margin-bottom:15px">
+        <div class="nps-title nnps"><span>Employer NPS — 80CCD(2)</span><span class="nps-tag nnps">Fully Exempt</span></div>
+        <select class="nps-sel" id="emplrNpsNew"><option value="0">₹0 — Employer NPS not applicable</option></select>
+        <div class="nps-note">New Regime: 14% of Basic (higher than old regime — key advantage). Select only if employer contributes to NPS.</div>
+      </div>
+      <div class="sec-lbl">Additional Income (FY 2026-27)</div>
+      <div class="fg"><label>Other Income (rental, freelance, etc.)</label><input type="number" id="oi" placeholder="0"></div>
+      <div class="fg"><label>Bonus / Commission</label><input type="number" id="bon" placeholder="0"></div>
+      <div class="fg"><label>Incentive / Award</label><input type="number" id="iinc" placeholder="0"></div>
+      <div class="fg"><label>Variable Pay Expected (rest of year)</label><input type="number" id="varEx" placeholder="0"></div>
+      <div class="fg"><label>Interest Income (FD / Savings)</label><input type="number" id="iInc" placeholder="0"></div>
+      <div style="display:flex;justify-content:space-between;padding:8px 10px;background:#f0fff4;border-radius:8px;font-size:12px;font-weight:700;color:#276749;margin-top:5px;border:1px solid #c6f6d5">
+        <span>Total Additional Income</span><span id="addILive">₹0</span>
+      </div>
+    </div>
+  </div>
+  <div class="nav-row">
+    <button class="btn-ghost" onclick="goStep(2)">← Back</button>
+    <button class="btn btn-primary" onclick="goStep(4)">Calculate TDS →</button>
+  </div>
+</div>
+
+<!-- ═ STEP 4 ═ -->
+<div id="step4" style="display:none">
+  <div id="taxReport"></div>
+  <div style="padding-top:10px"><button class="btn-ghost" onclick="goStep(3)">← Back</button></div>
+</div>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const SLAB_LABELS=['≤5 LPA','5.1–7.99 LPA','8–11.99 LPA','12–17.99 LPA','18–24.99 LPA','25–29.99 LPA','30–39.99 LPA','40–49.99 LPA','50+ LPA'];
+const OLD=[{},{pda:18000,meal:60000,attire:55000,childEdu:40000,hostel:84000},{pda:24000,device:50000,meal:96000,attire:55000,childEdu:48000,hostel:84000},{pda:30000,tel:18000,device:50000,meal:144000,attire:55000,childEdu:60000,hostel:84000},{pda:36000,tel:18000,device:90000,lta:1,car:216000,driver:144000,fuel:144000,meal:80000,attire:60000,childEdu:36000,hostel:84000},{pda:48000,tel:18000,device:130000,lta:1,car:300000,driver:192000,fuel:160000,meal:96000,attire:78000,childEdu:36000,hostel:84000},{pda:54000,tel:18000,device:150000,lta:1,car:360000,driver:240000,fuel:192000,meal:96000,attire:96000,childEdu:36000,hostel:84000},{pda:60000,tel:18000,device:200000,lta:1,car:420000,driver:240000,fuel:240000,meal:96000,attire:96000,childEdu:36000,hostel:84000},{pda:60000,tel:18000,device:200000,lta:1,car:600000,driver:240000,fuel:300000,meal:96000,attire:96000,childEdu:36000,hostel:84000}];
+const NEW=[{},{},{device:50000,meal:96000,attire:55000},{tel:18000,device:50000,meal:144000,attire:55000},{tel:18000,device:90000,car:216000,driver:144000,fuel:144000,meal:80000},{tel:18000,device:130000,car:300000,driver:192000,fuel:160000,meal:96000},{tel:18000,device:150000,car:360000,driver:240000,fuel:192000,meal:96000},{tel:18000,device:200000,car:360000,driver:240000,fuel:192000,meal:96000},{tel:18000,device:200000,car:360000,driver:240000,fuel:192000,meal:96000}];
+const COMPS=[{k:'pda',l:'Professional Dev. Allowance',perq:false},{k:'tel',l:'Telephone / WiFi Bill',perq:false},{k:'device',l:'Device Leasing',perq:false},{k:'lta',l:'Leave Travel Allowance',perq:false},{k:'car',l:'Car Lease',perq:true},{k:'driver',l:'Driver Allowance',perq:true},{k:'fuel',l:'Fuel Reimbursement',perq:false},{k:'meal',l:'Meal Coupon (Zaggle)',perq:false},{k:'attire',l:'Corporate Attire',perq:false},{k:'childEdu',l:"Children's Education",perq:false},{k:'hostel',l:'Hostel Allowance',perq:false}];
+const PERQ_ANN=(7000+3000)*12;
+
+let sal={ctc:0,vari:0,fixed:0,basic:0,hra:0,epf:0,lta8:0,other:0,si:0};
+let oFlexi={},nFlexi={};
+let childData={count:0,c1:{school:false,hostel:false},c2:{school:false,hostel:false}};
+
+const R=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const N=v=>parseFloat(v)||0;
+const pct=(u,t)=>t>0?Math.min(u/t*100,100):0;
+
+function getSlab(c){const l=c/1e5;if(l<=5)return 0;if(l<=7.99)return 1;if(l<=11.99)return 2;if(l<=17.99)return 3;if(l<=24.99)return 4;if(l<=29.99)return 5;if(l<=39.99)return 6;if(l<=49.99)return 7;return 8;}
+function hraCalc(hra,basic,r12,metro){if(!r12)return 0;return Math.min(hra,Math.max(0,r12-basic*.1),basic*(metro?.5:.4));}
+function oldTax(t){if(t<=250000)return 0;if(t<=500000)return(t-250000)*.05;if(t<=1000000)return 12500+(t-500000)*.2;return 112500+(t-1000000)*.3;}
+function newTax(t){if(t<=400000)return 0;if(t<=800000)return(t-400000)*.05;if(t<=1200000)return 20000+(t-800000)*.1;if(t<=1600000)return 60000+(t-1200000)*.15;if(t<=2000000)return 120000+(t-1600000)*.2;if(t<=2400000)return 200000+(t-2000000)*.25;return 300000+(t-2400000)*.3;}
+function finalize(base,inc,isNew){const r=isNew?(inc<=1200000?base:0):(inc<=500000?Math.min(base,12500):0);const a=Math.max(0,base-r);const sc=inc>5e7?(isNew?.25:.37):inc>2e7?.25:inc>1e7?.15:inc>5e6?.1:0;return Math.round((a+a*sc)*1.04);}
+
+function updateNpsDropdowns(){
+  const eO=Math.round(sal.basic*.1),eN=Math.round(sal.basic*.14);
+  const sO=document.getElementById('emplrNpsOld'),sN=document.getElementById('emplrNpsNew');
+  const pO=N(sO.value),pN=N(sN.value);
+  sO.innerHTML=`<option value="0">₹0 — Not applicable</option><option value="${eO}" ${pO===eO?'selected':''}>₹${eO.toLocaleString('en-IN')} — Basic × 10% (Fully Exempt 80CCD-2)</option>`;
+  sN.innerHTML=`<option value="0">₹0 — Not applicable</option><option value="${eN}" ${pN===eN?'selected':''}>₹${eN.toLocaleString('en-IN')} — Basic × 14% (Fully Exempt 80CCD-2)</option>`;
+  if(pO===eO)sO.value=eO;if(pN===eN)sN.value=eN;
+}
+
+function calcSalary(){
+  const ctc=N(document.getElementById('ctc').value),vari=N(document.getElementById('variable').value);
+  const fixed=ctc-vari,basic=fixed*.5,hra=basic*.5;
+  const epf=Math.min((basic/12)*.12,1800)*12,lta8=Math.round(basic*.0833),other=Math.max(0,fixed-basic-hra-epf),si=getSlab(ctc);
+  sal={ctc,vari,fixed,basic,hra,epf,lta8,other,si};
+  if(!ctc){document.getElementById('salBreakCard').style.display='none';document.getElementById('step1Nav').style.display='none';return;}
+  document.getElementById('salBreakCard').style.display='block';
+  document.getElementById('step1Nav').style.display='block';
+  document.getElementById('slabBadge').textContent='Slab: '+SLAB_LABELS[si];
+  const cols=['#1565c0','#6a1b9a','#4527a0','#e65100','#006064','#2e7d32'];
+  document.getElementById('salCards').innerHTML=[
+    {l:'Annual CTC',v:ctc,s:(ctc/1e5).toFixed(2)+' LPA',c:cols[0]},{l:'Variable Pay',v:vari,s:'Performance',c:cols[1]},
+    {l:'Fixed Salary',v:fixed,s:'CTC – Variable',c:cols[2]},{l:'Basic Salary',v:basic,s:'50% of Fixed',c:cols[3]},
+    {l:'HRA',v:hra,s:'50% of Basic',c:cols[4]},{l:'Employer PF',v:epf,s:'Max ₹21,600/yr',c:cols[5]}
+  ].map(({l,v,s,c})=>`<div class="sal-card" style="background:${c}"><div class="lb">${l}</div><div class="vl">${R(v)}</div><div class="sub">${s}</div></div>`).join('');
+  document.getElementById('walletCard').innerHTML=`<div class="sal-card" style="background:linear-gradient(135deg,#4a148c,#7b1fa2)"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><span>💼</span><div class="lb">Flexi Wallet (Other Reimbursement)</div></div><div class="vl" style="font-size:22px">${R(other)}</div><div class="sub">Fixed − Basic − HRA − PF = ${R(other)}</div></div>`;
+  document.getElementById('formulaNote').innerHTML=`<strong>Formula:</strong> ${R(fixed)} − ${R(basic)} (Basic) − ${R(hra)} (HRA) − ${R(epf)} (PF) = <strong>Flexi Wallet: ${R(other)}</strong>`;
+  document.getElementById('epfAmt').textContent=R(epf);
+  document.getElementById('c80tot').textContent=R(Math.min(epf,150000))+' / ₹1,50,000';
+  updateNpsDropdowns();renderFlexiRows();calcBudget();
+}
+
+function renderChildren(){
+  childData.count=parseInt(document.getElementById('childCount').value);
+  const sec=document.getElementById('childrenSection');
+  if(childData.count===0){sec.innerHTML='';document.getElementById('eduNote').style.display='none';oFlexi.childEdu=0;oFlexi.hostel=0;renderFlexiRows();calcBudget();return;}
+  let h='<div class="g2">';
+  for(let c=1;c<=childData.count;c++){const cd=c===1?childData.c1:childData.c2;h+=`<div class="chd-card"><div style="font-size:13px;font-weight:700;margin-bottom:9px;color:#b45309">Child ${c}</div><label class="chk-row"><input type="checkbox" id="c${c}school" ${cd.school?'checked':''} onchange="updateChild(${c})"> Going to school?</label><label class="chk-row" style="margin-bottom:0"><input type="checkbox" id="c${c}hostel" ${cd.hostel?'checked':''} onchange="updateChild(${c})"> Staying in hostel?</label></div>`;}
+  sec.innerHTML=h+'</div>';updateEduNote();renderFlexiRows();calcBudget();
+}
+function updateChild(n){const s=document.getElementById('c'+n+'school').checked,h=document.getElementById('c'+n+'hostel').checked;if(n===1)childData.c1={school:s,hostel:h};else childData.c2={school:s,hostel:h};updateEduNote();renderFlexiRows();calcBudget();}
+function updateEduNote(){const sc=getSchoolCount(),hc=getHostelCount(),b=OLD[sal.si]||{},note=document.getElementById('eduNote');if((sc>0&&b.childEdu)||(hc>0&&b.hostel)){note.style.display='block';let t='';if(sc>0&&b.childEdu)t+=`Education: ${sc} × ${R(b.childEdu)} = <strong>${R(b.childEdu*sc)}</strong>`;if(hc>0&&b.hostel)t+=`${t?' | ':''}Hostel: ${hc} × ${R(b.hostel)} = <strong>${R(b.hostel*hc)}</strong>`;note.innerHTML=t;}else note.style.display='none';}
+function getSchoolCount(){return(childData.count>=1&&childData.c1.school?1:0)+(childData.count>=2&&childData.c2.school?1:0);}
+function getHostelCount(){return(childData.count>=1&&childData.c1.hostel?1:0)+(childData.count>=2&&childData.c2.hostel?1:0);}
+function getOldLimit(k){const b=OLD[sal.si]||{};if(k==='lta')return b.lta?sal.lta8:0;if(k==='childEdu'){const sc=getSchoolCount();return sc>0?(b.childEdu||0)*sc:0;}if(k==='hostel'){const hc=getHostelCount();return hc>0?(b.hostel||0)*hc:0;}return b[k]||0;}
+function getNewLimit(k){return(NEW[sal.si]||{})[k]||0;}
+
+function renderFlexiRows(){
+  const carSel=(oFlexi.car||0)>0||(nFlexi.car||0)>0;
+  document.getElementById('perqBanner').className='perq-banner'+(carSel?' show':'');
+  document.getElementById('flexiRows').innerHTML=COMPS.map(({k,l,perq})=>{
+    const oL=getOldLimit(k),nL=getNewLimit(k),oV=oFlexi[k]||0,nV=nFlexi[k]||0;
+    const mkD=(lim,val,rg)=>lim?`<select class="fdrop" onchange="setFlexi('${rg}','${k}',+this.value)"><option value="0">₹0</option><option value="${lim}" ${val===lim?'selected':''}>${R(lim)}</option></select>${val>0&&perq?`<div class="perq-info">${k==='car'?'Car ₹7,000/mo':''} ${k==='driver'?'Driver ₹3,000/mo':''}</div>`:''}${val>0&&k==='car'?'<div class="link-info">🔗 Driver auto-linked · ₹10K/mo perquisite</div>':''}`:
+    `<span class="na-lbl">Not eligible</span>`;
+    return`<div class="fl-row${perq?' perq-row':''}"><div class="fl-cell"><div class="fl-name">${l}</div>${perq?'<span class="perq-tag">Perquisite Tax</span>':''}</div><div class="fl-cell bl">${mkD(oL,oV,'old')}</div><div class="fl-cell bl">${mkD(nL,nV,'new')}</div></div>`;
+  }).join('');
+}
+function setFlexi(r,k,v){const fl=r==='old'?oFlexi:nFlexi,gl=r==='old'?getOldLimit:getNewLimit;fl[k]=v;if(k==='car'){fl.driver=v>0?gl('driver'):0;}if(k==='driver'){fl.car=v>0?gl('car'):0;}renderFlexiRows();calcBudget();}
+function calcBudget(){
+  const oT=Object.values(oFlexi).reduce((a,b)=>a+(b||0),0),nT=Object.values(nFlexi).reduce((a,b)=>a+(b||0),0),bud=sal.other;
+  function up(fI,uI,tI,lI,wI,tot,io){const p=pct(tot,bud),ov=tot>bud+1;document.getElementById(fI).style.width=p+'%';document.getElementById(fI).style.background=ov?'#c53030':p>80?'#d69e2e':io?'#c05621':'#38a169';document.getElementById(uI).textContent='Used: '+R(tot);document.getElementById(tI).textContent='Budget: '+R(bud);document.getElementById(lI).textContent=ov?'EXCEEDED!':R(Math.max(0,bud-tot))+' left';document.getElementById(lI).style.color=ov?'#c53030':io?'#b45309':'#276749';document.getElementById(wI).className='warn-box'+(ov?' show':'');}
+  up('oWalFill','oWalUsed','oWalTotal','oWalLeft','oWarn',oT,true);up('nWalFill','nWalUsed','nWalTotal','nWalLeft','nWarn',nT,false);
+  document.getElementById('oFlexiTotal').textContent=R(oT);document.getElementById('oFlexiTotal').style.color=oT>bud?'#c53030':'#c05621';
+  document.getElementById('nFlexiTotal').textContent=R(nT);document.getElementById('nFlexiTotal').style.color=nT>bud?'#c53030':'#276749';
+}
+function calcHRALive(){
+  const rM=N(document.getElementById('rentM').value),metro=document.getElementById('cityType').value==='metro';
+  if(!rM){document.getElementById('hraLiveBox').style.display='none';return;}
+  const hE=hraCalc(sal.hra,sal.basic,rM*12,metro),box=document.getElementById('hraLiveBox');
+  box.style.display='block';
+  box.innerHTML=`HRA Exemption = <strong>${R(hE)}</strong><br>
+  Method 1 — Actual HRA received: <strong>${R(sal.hra)}</strong><br>
+  Method 2 — Rent paid − 10% of Basic: <strong>${R(Math.max(0,rM*12-sal.basic*.1))}</strong><br>
+  Method 3 — ${metro?'50%':'40%'} of Basic Salary: <strong>${R(sal.basic*(metro?.5:.4))}</strong><br>
+  → Minimum of three = <strong>HRA Exempt: ${R(hE)}</strong>`;
+}
+function calc80cLive(){
+  const it=N(document.getElementById('lic').value)+N(document.getElementById('ppf').value)+N(document.getElementById('elss').value)+sal.epf+N(document.getElementById('tuit').value)+N(document.getElementById('hlP').value),tot=Math.min(it,150000);
+  document.getElementById('c80tot').textContent=R(tot)+' / ₹1,50,000';
+  document.getElementById('c80live').style.background=tot>=150000?'#f0fff4':'#fffbeb';
+  document.getElementById('c80live').style.color=tot>=150000?'#276749':'#b45309';
+}
+function updateAddI(){const t=N(document.getElementById('oi').value)+N(document.getElementById('bon').value)+N(document.getElementById('iinc').value)+N(document.getElementById('varEx').value)+N(document.getElementById('iInc').value);document.getElementById('addILive').textContent=R(t);}
+
+function computeTax(){
+  const{ctc,basic,hra,epf}=sal;if(!ctc)return null;
+  const rM=N(document.getElementById('rentM').value),metro=document.getElementById('cityType').value==='metro';
+  const hE=hraCalc(hra,basic,rM*12,metro);
+  const c80=Math.min(N(document.getElementById('lic').value)+N(document.getElementById('ppf').value)+N(document.getElementById('elss').value)+epf+N(document.getElementById('tuit').value)+N(document.getElementById('hlP').value),150000);
+  // 80D: Self+Family max ₹25,000 | Parents max ₹50,000
+  const medS=Math.min(N(document.getElementById('medSelf').value),25000);
+  const medP=Math.min(N(document.getElementById('medParents').value),50000);
+  const hlI=Math.min(N(document.getElementById('hlInt').value),200000);
+  const npsS=N(document.getElementById('npsSelf').value);
+  const eNpsO=N(document.getElementById('emplrNpsOld').value),eNpsN=N(document.getElementById('emplrNpsNew').value);
+  const addI=N(document.getElementById('oi').value)+N(document.getElementById('bon').value)+N(document.getElementById('iinc').value)+N(document.getElementById('varEx').value)+N(document.getElementById('iInc').value);
+  const oTot=Object.values(oFlexi).reduce((a,b)=>a+(b||0),0),nTot=Object.values(nFlexi).reduce((a,b)=>a+(b||0),0);
+  const ltaAmt=oFlexi.lta||0,oPerq=(oFlexi.car||0)>0?PERQ_ANN:0,nPerq=(nFlexi.car||0)>0?PERQ_ANN:0;
+  const walBalO=sal.other-oTot,walBalN=sal.other-nTot;
+  const grossO=sal.basic+(sal.hra-hE)+walBalO+sal.vari+addI+oPerq;
+  const grossN=sal.basic+sal.hra+walBalN+sal.vari+addI+nPerq;
+  const gO=ctc+addI+oPerq,dO=50000+hE+ltaAmt+oTot+c80+medS+medP+hlI+npsS+eNpsO+epf;
+  const tO=Math.max(0,gO-dO),bO=oldTax(tO),fO=finalize(bO,tO,false);
+  const gN=ctc+addI+nPerq,dN=75000+nTot+eNpsN+epf;
+  const tN=Math.max(0,gN-dN),bN=newTax(tN),fN=finalize(bN,tN,true);
+  return{gO,dO,tO,bO,fO,moO:Math.round(fO/12),efO:(fO/ctc*100).toFixed(2),gN,dN,tN,bN,fN,moN:Math.round(fN/12),efN:(fN/ctc*100).toFixed(2),hE,c80,medS,medP,hlI,npsS,eNpsO,eNpsN,ltaAmt,addI,oTot,nTot,oPerq,nPerq,walBalO,walBalN,grossO,grossN};
+}
+
+function renderTaxReport(){
+  const T=computeTax();
+  if(!T){document.getElementById('taxReport').innerHTML='<div class="card" style="text-align:center;padding:40px;color:#718096">Please complete Steps 1–3 first</div>';return;}
+  const rec=T.fO<=T.fN?'OLD':'NEW',save=Math.abs(T.fO-T.fN);
+  const rebO=T.tO<=500000?R(Math.min(T.bO,12500)):'—',rebN=T.tN<=1200000?R(T.bN):'—';
+  const metro=document.getElementById('cityType')?.value==='metro';
+  const metrics=[{l:'Annual CTC',v:R(sal.ctc),s:SLAB_LABELS[sal.si]},{l:'Flexi Wallet',v:R(sal.other),s:'Other Reimbursement'},{l:'Old Regime Tax',v:R(T.fO),s:'Eff: '+T.efO+'%'},{l:'New Regime Tax',v:R(T.fN),s:'Eff: '+T.efN+'%'},{l:'HRA Exemption',v:R(T.hE),s:T.hE?'Old Regime only':'No rent declared'},{l:'Tax Savings',v:R(save),s:rec+' regime wins'},{l:'Monthly TDS',v:R(rec==='OLD'?T.moO:T.moN),s:'Recommended'},{l:'Recommended',v:rec,s:'Best for you'}];
+  const row=(l,oV,nV,cls='')=>`<tr class="${cls}"><td>${l}</td><td class="rt">${oV}</td><td class="rt">${nV}</td></tr>`;
+  const exRow=(l,oV,nV)=>`<tr class="brk-exempt"><td>${l}</td><td class="rt nv">${oV}</td><td class="rt nv">${nV}</td></tr>`;
+  const subRow=(l,oV,nV)=>`<tr class="brk-sub"><td>${l}</td><td class="rt">${oV}</td><td class="rt">${nV}</td></tr>`;
+  const tT='<span class="badge-t">Taxable</span>',eT='<span class="badge-e">Exempt</span>';
+  document.getElementById('taxReport').innerHTML=`
+  <div class="rec-banner ${rec==='OLD'?'old-win':'new-win'}">
+    <div><div style="font-size:17px;font-weight:700;margin-bottom:3px">★ Recommended: ${rec==='OLD'?'🟠 Old':'🟢 New'} Tax Regime</div><div style="font-size:12px;opacity:.9">You save <strong>${R(save)}</strong> annually</div></div>
+    <div><div style="font-size:34px;font-weight:800">${R(rec==='OLD'?T.fO:T.fN)}</div><div style="font-size:11px;opacity:.8;text-align:right">Annual Tax | TDS: ${R(rec==='OLD'?T.moO:T.moN)}/month</div></div>
+  </div>
+  <div class="metrics">${metrics.map(({l,v,s})=>`<div class="metric"><div class="lb">${l}</div><div class="vl">${v}</div><div class="sub2">${s}</div></div>`).join('')}</div>
+  <div class="tax-grid">
+    ${['OLD','NEW'].map(rg=>{const io=rg==='OLD',ir=rec===rg,tax=io?T.fO:T.fN,gr=io?T.gO:T.gN,ded=io?T.dO:T.dN,tx2=io?T.tO:T.tN,mo=io?T.moO:T.moN,eff=io?T.efO:T.efN;return`<div class="tax-card ${io?'old':'new'}${ir?' rec':''}"><div class="tx-title ${io?'old':'new'}">${io?'🟠 Old':'🟢 New'} Regime${ir?` <span class="rec-badge ${io?'old':'new'}">✓ Recommended</span>`:''}</div><div class="tax-big ${io?'old':'new'}">${R(tax)}</div><div class="tax-eff">Effective: ${eff}% | Monthly TDS: ${R(mo)}</div>${[['Gross Income',R(gr)],['(–) Deductions',R(ded)],['= Net Taxable',R(tx2)],['Annual Tax',R(tax)],['Monthly TDS',R(mo)]].map(([l,v])=>`<div class="tx-row"><span class="ll">${l}</span><span>${v}</span></div>`).join('')}</div>`;}).join('')}
+  </div>
+  <div class="brk-wrap">
+    <div class="brk-hdr"><h3>Taxable Income Breakup — Component-wise</h3><p>Exact breakdown of what is taxable, what is exempt, and how TDS is computed</p></div>
+    <table class="brk">
+      <thead><tr><th style="width:52%">Component</th><th class="rt" style="color:#c05621;width:24%">Old Regime (₹)</th><th class="rt" style="color:#276749;width:24%">New Regime (₹)</th></tr></thead>
+      <tbody>
+        <tr class="brk-sec"><td colspan="3">📌 INCOME COMPONENTS</td></tr>
+        ${row(`Basic Salary ${tT} — 100% taxable in both regimes`,R(sal.basic),R(sal.basic))}
+        ${row(`HRA Received (${R(sal.hra)})`,'','')}
+        ${T.hE>0?exRow(`&nbsp;&nbsp;&nbsp;✓ HRA Exemption — Min(Actual HRA / Rent−10%Basic / ${metro?'50%':'40%'}×Basic)`,`(${R(T.hE)})`,`— N/A`):''}
+        ${subRow(`&nbsp;&nbsp;&nbsp;= Net Taxable HRA`,R(sal.hra-T.hE),`${R(sal.hra)} ${tT} — No HRA exemption`)}
+        ${row(`Flexi Wallet — ${R(sal.other)}`,'','')}
+        ${(T.oTot>0||T.nTot>0)?exRow(`&nbsp;&nbsp;&nbsp;✓ Flexi Claimed ${eT} — exempt on bill submission`,T.oTot?`(${R(T.oTot)})`:'—',T.nTot?`(${R(T.nTot)})`:'—'):''}
+        ${subRow(`&nbsp;&nbsp;&nbsp;= Wallet Balance (unclaimed) ${tT} — taxable in both regimes`,R(T.walBalO),R(T.walBalN))}
+        ${sal.vari>0?row(`Variable Pay ${tT}`,R(sal.vari),R(sal.vari)):''}
+        ${T.addI>0?row(`Additional Income ${tT}`,R(T.addI),R(T.addI)):''}
+        ${(T.oPerq>0||T.nPerq>0)?row(`Car+Driver Perquisite ${tT} — ₹10,000/month added to income`,T.oPerq?`+${R(T.oPerq)}`:'—',T.nPerq?`+${R(T.nPerq)}`:'—'):''}
+        <tr class="brk-gross"><td><strong>Gross Taxable Income (before deductions)</strong></td><td class="rt"><strong>${R(T.grossO)}</strong></td><td class="rt"><strong>${R(T.grossN)}</strong></td></tr>
+        <tr class="brk-sec"><td colspan="3">📌 DEDUCTIONS</td></tr>
+        ${exRow('Standard Deduction','(₹50,000)','(₹75,000)')}
+        ${T.ltaAmt>0?exRow('Leave Travel Allowance (LTA)',`(${R(T.ltaAmt)})`,'— N/A in New Regime'):''}
+        ${T.c80>0?exRow('80C — EPF + Investments (max ₹1,50,000)',`(${R(T.c80)})`,'— N/A in New Regime'):''}
+        ${T.medS>0?exRow('80D Self + Family — health insurance (max ₹25,000)',`(${R(T.medS)})`,'— N/A in New Regime'):''}
+        ${T.medP>0?exRow('80D Parents — health insurance (max ₹50,000)',`(${R(T.medP)})`,'— N/A in New Regime'):''}
+        ${T.hlI>0?exRow('Home Loan Interest Sec 24(b)',`(${R(T.hlI)})`,'— N/A in New Regime'):''}
+        ${T.npsS>0?exRow('NPS Self 80CCD(1B)',`(${R(T.npsS)})`,'— N/A in New Regime'):''}
+        ${(T.eNpsO>0||T.eNpsN>0)?exRow('Employer NPS 80CCD(2) — Fully Exempt',T.eNpsO?`(${R(T.eNpsO)}) — 10% Basic`:'—',T.eNpsN?`(${R(T.eNpsN)}) — 14% Basic`:'—'):''}
+        ${exRow('Employer EPF — Exempt u/s 10(12)',`(${R(sal.epf)})`,`(${R(sal.epf)})`)}
+        <tr class="brk-net"><td><strong>Net Taxable Income</strong></td><td class="rt"><strong>${R(T.tO)}</strong></td><td class="rt"><strong>${R(T.tN)}</strong></td></tr>
+        <tr class="brk-sec"><td colspan="3">📌 TAX COMPUTATION</td></tr>
+        ${row('Tax on income (slab rates)',R(T.bO),R(T.bN),'brk-tax')}
+        ${exRow('Rebate u/s 87A',rebO!=='—'?`(${rebO})`:'—',rebN!=='—'?`(${rebN})`:'—')}
+        ${row('Add: 4% Health & Education Cess',R(Math.round(T.fO/1.04*.04)),R(Math.round(T.fN/1.04*.04)),'brk-tax')}
+        <tr class="brk-total"><td><strong>TOTAL ANNUAL TAX LIABILITY</strong></td><td class="rt"><strong>${R(T.fO)}</strong></td><td class="rt"><strong>${R(T.fN)}</strong></td></tr>
+        <tr class="brk-tds"><td><strong>MONTHLY TDS (Annual ÷ 12)</strong></td><td class="rt"><strong>${R(T.moO)}</strong></td><td class="rt"><strong>${R(T.moN)}</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div style="background:#fffbeb;border:1px solid #f6ad55;border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:11px;color:#7b341e;line-height:1.8">
+    <strong>📋 Disclaimer:</strong> This is an estimated TDS calculation for FY 2026-27. Actual tax liability may vary based on final investments, proofs submitted, and employer payroll processing. Please consult your HR / Finance team for final TDS deduction. All perquisite values are based on Income Tax Rules.
+  </div>
+  <div class="export-row">
+    <button class="btn btn-print" onclick="printReport()">🖨️ Print Report</button>
+    <button class="btn btn-danger" onclick="genPDF()">📄 Download PDF</button>
+    <button class="btn btn-success" onclick="exportExcel()">📊 Download Excel</button>
+  </div>`;
+}
+
+// ── PRINT ──
+function printReport(){
+  window.print();
+}
+
+// ── PDF via jsPDF ──
+function genPDF(){
+  const T=computeTax();
+  if(!T){alert('Please complete all steps first');return;}
+  if(typeof window.jspdf==='undefined'){alert('PDF library loading. Please try again in a moment.');return;}
+  const{jsPDF}=window.jspdf;
+  const doc=new jsPDF('p','mm','a4');
+  const W=210,M=14,CW=W-2*M,rec=T.fO<=T.fN?'OLD':'NEW';
+  const save=Math.abs(T.fO-T.fN);
+  const empName=document.getElementById('empName').value||'—';
+  const empCode=document.getElementById('empCode').value||'—';
+  const metro=document.getElementById('cityType')?.value==='metro';
+
+  // Header
+  doc.setFillColor(15,36,96);doc.rect(0,0,W,32,'F');
+  doc.setTextColor(255,255,255);doc.setFontSize(18);doc.setFont('helvetica','bold');
+  doc.text('Ofbusiness — TDS Calculator',M,13);
+  doc.setFontSize(10);doc.setFont('helvetica','normal');
+  doc.text('Financial Year 2026-27  |  Employee Self-Service',M,21);
+  doc.setFontSize(8);doc.text('Confidential  |  Generated: '+new Date().toLocaleDateString('en-IN'),M,28);
+  doc.setTextColor(0,0,0);
+
+  let y=40;
+  // Employee
+  doc.setFontSize(12);doc.setFont('helvetica','bold');doc.setTextColor(15,36,96);
+  doc.text('Employee Details',M,y);y+=1;
+  doc.setDrawColor(15,36,96);doc.setLineWidth(.4);doc.line(M,y,W-M,y);y+=6;
+  const empRows=[['Name',empName,'Code',empCode],['Annual CTC',R(sal.ctc),'Slab',SLAB_LABELS[sal.si]],['City Type',metro?'Metro (50% HRA)':'Non-Metro (40% HRA)','Date',new Date().toLocaleDateString('en-IN')]];
+  empRows.forEach(([k1,v1,k2,v2])=>{doc.setFontSize(9);doc.setFont('helvetica','bold');doc.setTextColor(100,100,100);doc.text(k1+':',M,y);doc.setFont('helvetica','normal');doc.setTextColor(20,20,20);doc.text(String(v1),M+28,y);doc.setFont('helvetica','bold');doc.setTextColor(100,100,100);doc.text(k2+':',M+95,y);doc.setFont('helvetica','normal');doc.setTextColor(20,20,20);doc.text(String(v2),M+120,y);y+=7;});
+
+  y+=4;
+  // Recommendation
+  const rcOld=rec==='OLD';
+  doc.setFillColor(rcOld?192:39,rcOld?86:103,rcOld?33:50);doc.roundedRect(M,y,CW,18,2,2,'F');
+  doc.setTextColor(255,255,255);doc.setFontSize(12);doc.setFont('helvetica','bold');
+  doc.text('★ Recommended: '+(rcOld?'Old':'New')+' Tax Regime  |  Annual Tax: '+R(rcOld?T.fO:T.fN)+'  |  Monthly TDS: '+R(rcOld?T.moO:T.moN),M+4,y+7);
+  doc.setFontSize(10);doc.setFont('helvetica','normal');
+  doc.text('You save '+R(save)+' annually by choosing the '+(rcOld?'Old':'New')+' Regime',M+4,y+14);
+  doc.setTextColor(0,0,0);y+=26;
+
+  // Salary Breakup
+  doc.setFontSize(12);doc.setFont('helvetica','bold');doc.setTextColor(15,36,96);doc.text('Salary Structure',M,y);y+=1;
+  doc.setDrawColor(15,36,96);doc.line(M,y,W-M,y);y+=3;
+  doc.autoTable({startY:y,margin:{left:M,right:M},tableWidth:CW,head:[['Component','Annual (₹)','Monthly (₹)']],
+    body:[['Basic Salary (Fully Taxable)',R(sal.basic),R(sal.basic/12)],['HRA',R(sal.hra),R(sal.hra/12)],['Employer PF',R(sal.epf),R(sal.epf/12)],['Flexi Wallet (Other Remb.)',R(sal.other),R(sal.other/12)],['Variable Pay',R(sal.vari),R(sal.vari/12)],['Annual CTC',R(sal.ctc),R(sal.ctc/12)]],
+    headStyles:{fillColor:[15,36,96],textColor:255,fontSize:9,fontStyle:'bold'},bodyStyles:{fontSize:9},alternateRowStyles:{fillColor:[245,248,255]},columnStyles:{1:{halign:'right'},2:{halign:'right'}}});
+  y=doc.lastAutoTable.finalY+8;
+
+  if(y>220){doc.addPage();y=20;}
+  // Tax Comparison
+  doc.setFontSize(12);doc.setFont('helvetica','bold');doc.setTextColor(15,36,96);doc.text('Taxable Income & Tax Computation',M,y);y+=1;
+  doc.setDrawColor(15,36,96);doc.line(M,y,W-M,y);y+=3;
+  doc.autoTable({startY:y,margin:{left:M,right:M},tableWidth:CW,
+    head:[['Component / Particulars','Old Regime (₹)','New Regime (₹)']],
+    body:[
+      ['Basic Salary (100% Taxable)',R(sal.basic),R(sal.basic)],
+      ['HRA Received',R(sal.hra),R(sal.hra)],
+      ['  Less: HRA Exemption (3-method rule)',T.hE?'('+R(T.hE)+')':'—','N/A'],
+      ['  = Net Taxable HRA',R(sal.hra-T.hE),R(sal.hra)+' (full)'],
+      ['Flexi Wallet Claimed (Exempt — with bills)',T.oTot?'('+R(T.oTot)+')':'—',T.nTot?'('+R(T.nTot)+')':'—'],
+      ['Wallet Balance Unclaimed (Taxable — both regimes)',R(T.walBalO),R(T.walBalN)],
+      ['Variable Pay',R(sal.vari),R(sal.vari)],
+      ['Additional Income',R(T.addI)||'—',R(T.addI)||'—'],
+      ['Car+Driver Perquisite (+₹10,000/mo)',T.oPerq?'+'+R(T.oPerq):'—',T.nPerq?'+'+R(T.nPerq):'—'],
+      ['Gross Taxable Income',R(T.grossO),R(T.grossN)],
+      ['Standard Deduction','(₹50,000)','(₹75,000)'],
+      ['LTA',T.ltaAmt?'('+R(T.ltaAmt)+')':'—','N/A'],
+      ['80C Deductions (EPF + Investments)',T.c80?'('+R(T.c80)+')':'—','N/A'],
+      ['80D Self+Family (max ₹25,000)',T.medS?'('+R(T.medS)+')':'—','N/A'],
+      ['80D Parents (max ₹50,000)',T.medP?'('+R(T.medP)+')':'—','N/A'],
+      ['Home Loan Interest Sec 24(b)',T.hlI?'('+R(T.hlI)+')':'—','N/A'],
+      ['NPS Self 80CCD(1B)',T.npsS?'('+R(T.npsS)+')':'—','N/A'],
+      ['Employer NPS 80CCD(2)',T.eNpsO?'('+R(T.eNpsO)+') 10% Basic':'—',T.eNpsN?'('+R(T.eNpsN)+') 14% Basic':'—'],
+      ['Employer EPF (Exempt)','('+R(sal.epf)+')','('+R(sal.epf)+')'],
+      ['NET TAXABLE INCOME',R(T.tO),R(T.tN)],
+      ['Income Tax (slab rates)',R(T.bO),R(T.bN)],
+      ['Rebate u/s 87A',T.tO<=500000?'('+R(Math.min(T.bO,12500))+')':'—',T.tN<=1200000?'(Full Rebate)':'—'],
+      ['4% Health & Education Cess',R(Math.round(T.fO/1.04*.04)),R(Math.round(T.fN/1.04*.04))],
+      ['TOTAL ANNUAL TAX',R(T.fO),R(T.fN)],
+      ['MONTHLY TDS',R(T.moO),R(T.moN)],
+      ['Effective Tax Rate',T.efO+'%',T.efN+'%'],
+    ],
+    headStyles:{fillColor:[15,36,96],textColor:255,fontSize:9,fontStyle:'bold'},bodyStyles:{fontSize:9},alternateRowStyles:{fillColor:[248,250,252]},columnStyles:{1:{halign:'right'},2:{halign:'right'}},
+    didParseCell:d=>{if(['NET TAXABLE INCOME','TOTAL ANNUAL TAX','MONTHLY TDS'].includes(d.row.cells[0]?.raw)){d.cell.styles.fontStyle='bold';d.cell.styles.fillColor=d.row.cells[0].raw==='MONTHLY TDS'?[209,250,229]:[227,242,253];}}
+  });
+  y=doc.lastAutoTable.finalY+8;
+
+  // Footer
+  const total=doc.internal.getNumberOfPages();
+  for(let i=1;i<=total;i++){doc.setPage(i);doc.setDrawColor(15,36,96);doc.setLineWidth(.3);doc.line(M,284,W-M,284);doc.setFontSize(8);doc.setFont('helvetica','normal');doc.setTextColor(150,150,150);doc.text('Ofbusiness TDS Calculator  |  FY 2026-27  |  Estimate only — actual TDS may vary',M,289);doc.text('Page '+i+' of '+total,W-M,289,{align:'right'});}
+
+  doc.save('Ofbusiness_TDS_'+empCode+'_FY2627.pdf');
+}
+
+// ── EXCEL ──
+function exportExcel(){
+  if(typeof XLSX==='undefined'){alert('Loading... try again');return;}
+  const T=computeTax();if(!T)return;
+  const wb=XLSX.utils.book_new();
+  const oTot=Object.values(oFlexi).reduce((a,b)=>a+(b||0),0),nTot=Object.values(nFlexi).reduce((a,b)=>a+(b||0),0);
+  const s1=[['Ofbusiness TDS Calculator FY 2026-27'],[''],
+    ['Name',document.getElementById('empName').value,'Code',document.getElementById('empCode').value],['CTC',sal.ctc,'Slab',SLAB_LABELS[sal.si]],[''],
+    ['TAXABLE INCOME BREAKUP','Old Regime (₹)','New Regime (₹)'],
+    ['Basic Salary (Fully Taxable)',sal.basic,sal.basic],
+    ['HRA Received',sal.hra,sal.hra],['  HRA Exemption (Old only)',-T.hE,0],['  Net Taxable HRA',sal.hra-T.hE,sal.hra],
+    ['Flexi Wallet',(sal.other),sal.other],['  Flexi Claimed (Exempt)',-oTot,-nTot],['  Wallet Balance (Taxable)',T.walBalO,T.walBalN],
+    ['Variable Pay',sal.vari,sal.vari],['Additional Income',T.addI,T.addI],['Perquisite',T.oPerq,T.nPerq],
+    ['Gross Taxable (before deductions)',T.grossO,T.grossN],[''],
+    ['DEDUCTIONS','Old','New'],
+    ['Standard Deduction',50000,75000],['LTA',T.ltaAmt,0],['80C',T.c80,0],
+    ['80D Self+Family (max 25K)',T.medS,0],['80D Parents (max 50K)',T.medP,0],
+    ['Home Loan Interest',T.hlI,0],['NPS Self',T.npsS,0],
+    ['Employer NPS',T.eNpsO,T.eNpsN],['Employer EPF',sal.epf,sal.epf],[''],
+    ['Net Taxable Income',T.tO,T.tN],['Annual Tax',T.fO,T.fN],['Monthly TDS',T.moO,T.moN],[''],
+    ['RECOMMENDATION',T.fO<=T.fN?'OLD REGIME':'NEW REGIME','Save '+R(Math.abs(T.fO-T.fN))]];
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(s1),'TDS Report');
+  const s2=[['Component','Old Limit','Old Selected','New Limit','New Selected'],...COMPS.map(({k,l})=>[l,getOldLimit(k),oFlexi[k]||0,getNewLimit(k),nFlexi[k]||0]),['TOTAL','',oTot,'',nTot]];
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(s2),'Flexi Plan');
+  XLSX.writeFile(wb,'Ofbusiness_TDS_'+(document.getElementById('empCode').value||'Report')+'_FY2627.xlsx');
+}
+
+function goStep(n){
+  if(n>1&&!sal.ctc){alert('Please enter CTC first.');return;}
+  if(n===4)renderTaxReport();
+  [1,2,3,4].forEach(i=>{document.getElementById('step'+i).style.display=i===n?'block':'none';const b=document.getElementById('s'+i+'btn');b.className='stp'+(i===n?' active':i<n?' done':'');b.querySelector('.stp-dot').textContent=i<n?'✓':i;});
+  ['sc1','sc2','sc3'].forEach((sc,j)=>{document.getElementById(sc).className='step-conn'+(j+1<n?' done':'');});
+  window.scrollTo(0,0);
+}
+function updateWelcome(){const n=document.getElementById('empName').value;const sp=document.getElementById('welcomeSpan');sp.textContent=n?'Welcome, '+n:'';sp.style.display=n?'block':'none';}
+function resetAll(){
+  if(!confirm('Reset all data and start fresh?'))return;
+  ['empName','empCode','ctc','variable','rentM','landlordPAN','lic','ppf','elss','tuit','hlP','hlInt','medSelf','medParents','oi','bon','iinc','varEx','iInc'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  ['cityType','npsSelf','childCount','emplrNpsOld','emplrNpsNew'].forEach(id=>{const el=document.getElementById(id);if(el)el.selectedIndex=0;});
+  sal={ctc:0,vari:0,fixed:0,basic:0,hra:0,epf:0,lta8:0,other:0,si:0};oFlexi={};nFlexi={};childData={count:0,c1:{school:false,hostel:false},c2:{school:false,hostel:false}};
+  document.getElementById('salBreakCard').style.display='none';document.getElementById('step1Nav').style.display='none';
+  document.getElementById('welcomeSpan').style.display='none';document.getElementById('hraLiveBox').style.display='none';
+  document.getElementById('childrenSection').innerHTML='';document.getElementById('eduNote').style.display='none';
+  document.getElementById('perqBanner').className='perq-banner';
+  document.getElementById('addILive').textContent='₹0';document.getElementById('c80tot').textContent='₹0 / ₹1,50,000';document.getElementById('epfAmt').textContent='₹0';
+  goStep(1);
+}
+['oi','bon','iinc','varEx','iInc'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('input',updateAddI);});
+</script>
+</body>
+</html>
